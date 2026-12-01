@@ -125,35 +125,37 @@ def get_espn_sor():
 
 def get_kenpom_df():
     options = Options()
-    options.add_argument("--headless")
+    options.add_argument("--headless=new")
     options.add_argument("--no-sandbox")
     options.add_argument("--disable-dev-shm-usage")
+    options.add_argument("--window-size=1920,1080")
 
     kp_url = "https://kenpom.com/index.php"
-    # options=options
-    driver = webdriver.Chrome()
-    driver.get(kp_url)
-    time.sleep(2)
-    html = driver.page_source
 
-    # soup = BeautifulSoup(html, "html.parser")
+    driver = webdriver.Chrome(options=options)
 
-    # table = soup.find("table")  # or find_all for multiple tables
+    try:
+        driver.get(kp_url)
+        time.sleep(2)
+        html = driver.page_source
 
-    df = pd.read_html(html)[0]
+        df = pd.read_html(html)[0]
 
-    # Use ONLY the last row of the MultiIndex header
-    df.columns = df.columns.get_level_values(-1)
+        # Use ONLY the last row of the MultiIndex header
+        df.columns = df.columns.get_level_values(-1)
 
-    # Remove columns that are duplicates
-    df = df.loc[:, ~df.columns.duplicated()]
+        # Remove duplicate columns
+        df = df.loc[:, ~df.columns.duplicated()]
 
-    # (Optional) clean up column names
-    df.columns = df.columns.str.strip()
+        # Clean up column names
+        df.columns = df.columns.str.strip()
 
-    df = df[["Rk", "Team", "Conf"]]
+        df = df[["Rk", "Team", "Conf"]]
 
-    return df
+        return df
+
+    finally:
+        driver.quit()
 
 
 def get_cjh_rankings():
