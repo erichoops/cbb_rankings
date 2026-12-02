@@ -1,5 +1,6 @@
 # from rankings import generate_rankings
-from archive.rankings_early_season import generate_rankings
+# from archive.rankings_early_season import generate_rankings
+from cbb_rankings.methods.early_season import generate_rankings
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
