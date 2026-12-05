@@ -4,7 +4,7 @@ from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 
 
-def get_kenpom_df():
+def get_kenpom():
     options = Options()
     options.add_argument("--headless")
     options.add_argument("--no-sandbox")
@@ -32,6 +32,6 @@ def get_kenpom_df():
     # (Optional) clean up column names
     df.columns = df.columns.str.strip()
 
-    df = df[["Rk", "Team", "Conf"]]
+    df = df[["Rk", "NetRtg", "Team", "Conf"]]
 
     return df

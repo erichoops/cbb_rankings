@@ -3,7 +3,7 @@ import pandas as pd
 from cbb_rankings.processing.team_mapping import CJH_TO_KENPOM
 
 
-def get_cjh_rankings():
+def get_cjh():
     url = "https://cjhanalytics.com/live_ratings_2027.json"
 
     data = requests.get(url).json()

@@ -1,174 +1,342 @@
-# from rankings import generate_rankings
-# from archive.rankings_early_season import generate_rankings
-from cbb_rankings.methods.early_season import generate_rankings
+import pandas as pd
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from cbb_rankings.methods.early_season import generate_rankings
+
+
 df = generate_rankings()
 
-# Define inline descriptions for headers
+# Desired column order: ranks first, then normalized scores
+column_order = [
+    "Rank",
+    "Team",
+    "Conference",
+    "Predictive Rank",
+    "Predictive Score",
+    "Resume Rank",
+    "Resume Score",
+    "Composite Score",
+]
+
+# Keep only columns that exist, in the desired order
+df = df[[col for col in column_order if col in df.columns]]
+
+# Ensure rank columns display as integers
+rank_columns = [
+    "Rank",
+    "Predictive Rank",
+    "Resume Rank",
+]
+
+for col in rank_columns:
+    if col in df.columns:
+        df[col] = df[col].round().astype("Int64")
+
+# Ensure scores display with one decimal place
+score_columns = [
+    "Predictive Score",
+    "Resume Score",
+    "Composite Score",
+]
+
+for col in score_columns:
+    if col in df.columns:
+        df[col] = (
+            df[col]
+            .round(1)
+            .map(lambda value: f"{value:.1f}" if pd.notna(value) else "")
+        )
+
+# Descriptions shown underneath table headers
 header_descriptions = {
-    "Resume Rank": "Wins, losses, strength of schedule Powered by CJH Analytics",
-    "Predictive Rank": "Margins matter more than W/L",
-    "Recency Rank": "Last 2 weeks performance",
-    "Composite Rank": "Weighted average of all types",
+    "Predictive Rank": "Team strength",
+    "Resume Rank": "Quality of results",
+    "Predictive Score": "Normalized to 100",
+    "Resume Score": "Normalized to 100",
+    "Composite Score": "76% predictive · 24% resume",
 }
 
-# Update column names to include <div class='column-desc'>
+# Add descriptions to matching column headers
 new_columns = []
+
 for col in df.columns:
     if col in header_descriptions:
         new_columns.append(
-            f"{col}<div class='column-desc'>{header_descriptions[col]}</div>"
+            f"{col}<div class='column-desc'>" f"{header_descriptions[col]}</div>"
         )
     else:
         new_columns.append(col)
 
 df.columns = new_columns
 
-# Generate HTML
-table_html = df.to_html(index=False, classes="rankings-table", border=0, escape=False)
+# Generate HTML table
+table_html = df.to_html(
+    index=False,
+    classes="rankings-table",
+    border=0,
+    escape=False,
+)
 
+# Updated date in Eastern Time
 updated = datetime.now(ZoneInfo("America/New_York")).strftime("%B %d, %Y")
+
 
 html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Eric Hoops College Basketball Rankings</title>
 
-<!-- Google Font for header -->
-<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600&display=swap" rel="stylesheet">
+<link
+    href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700&display=swap"
+    rel="stylesheet"
+>
+
+<link
+    rel="stylesheet"
+    href="https://cdn.datatables.net/1.13.8/css/dataTables.dataTables.min.css"
+>
 
 <style>
-/* Page background and base text */
+
+/* =========================
+   Page
+   ========================= */
+
 body {{
-    background-color: #2e3743;  /* dark page background */
-    color: #f9fafb;
+    background-color: #2e3743;
+    color: #f8fafc;
     font-family: "Segoe UI", Roboto, Helvetica, sans-serif;
-    margin: 40px;
+    margin: 24px;
 }}
 
-/* Dashboard header */
+.page-container {{
+    max-width: 1150px;
+    margin: 0 auto;
+}}
+
+
+/* =========================
+   Header
+   ========================= */
+
 .dashboard-header {{
-    max-width: 1100px;
-    margin: 0 auto 1rem auto;
+    margin: 0 auto 1.5rem auto;
+}}
+
+.season-label {{
+    color: #60a5fa;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
 }}
 
 .dashboard-header h1 {{
     font-family: "Montserrat", "Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-weight: 600;
-    font-size: 2rem;
-    margin-bottom: 0.5rem;
-    color: #f9fafb;  /* white-ish header text */
+    font-weight: 700;
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    letter-spacing: -0.04em;
+    line-height: 1.2;
+    margin: 0;
+    color: #f8fafc;
 }}
 
-/* Methodology card */
+
+/* =========================
+   Methodology
+   ========================= */
+
 .purpose-card {{
-    margin-top: 1rem;
-    padding: 1rem 1.25rem;
-    background: #ffffff;        /* light card */
-    border-radius: 10px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    max-width: 900px;
-    border-left: 4px solid #3b82f6;
+    margin-top: 1.25rem;
+    padding: 1.1rem 1.4rem;
+    background: #374151;
+    border: 1px solid #475569;
+    border-left: 4px solid #1d4ed8;
+    border-radius: 8px;
+    max-width: 850px;
 }}
 
 .purpose-card strong {{
     display: block;
-    font-size: 0.9rem;
-    color: #1f2937;
-    margin-bottom: 0.25rem;
-    letter-spacing: 0.02em;
+    font-size: 0.75rem;
+    color: #60a5fa;
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
 }}
 
 .purpose-card p {{
     margin: 0;
     font-size: 0.95rem;
-    color: #374151;
-    line-height: 1.5;
+    color: #e2e8f0;
+    line-height: 1.65;
 }}
 
-/* Subtitle / Updated date */
+
+/* =========================
+   Updated date
+   ========================= */
+
 .subtitle {{
-    font-size: 0.85rem;
-    color: #f9fafb;
-    margin-top: 0.25rem;
-    text-align: left;
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.35rem 0.65rem;
+    background: #1f2937;
+    border: 1px solid #475569;
+    border-radius: 5px;
+    font-size: 0.8rem;
+    color: #cbd5e1;
 }}
 
-/* Table wrapper */
+
+/* =========================
+   Table wrapper
+   ========================= */
+
 .table-wrapper {{
-    max-width: 1100px;
-    margin: 0 auto;
     border-radius: 10px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    background-color: #d1d5db;  /* medium-light gray */
-    overflow-x: auto;           /* allow horizontal scroll if table too wide */
-    padding: 0;                 /* remove wrapper padding */
+    overflow-x: auto;
+    background: #1e293b;
+    border: 1px solid #475569;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.18);
 }}
 
-/* Table styles */
+
+/* =========================
+   Rankings table
+   ========================= */
+
 .rankings-table {{
-    border-collapse: collapse;
-    width: 100%;                /* table spans wrapper */
-    background: #e5e7eb;        /* slightly lighter gray than wrapper */
-    color: #1f2937;
-    table-layout: auto;          /* auto column sizing */
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    background: #f8fafc;
+    color: #1e293b;
+    table-layout: auto;
 }}
 
 .rankings-table th,
 .rankings-table td {{
-    padding: 12px 16px;
-    text-align: center;          /* center headers and data */
-    border-bottom: 1px solid #cbd5e1;
+    padding: 13px 16px;
+    text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+    font-variant-numeric: tabular-nums;
 }}
 
 .rankings-table th {{
-    background-color: #d6d8db;   /* slightly darker than table */
-    color: #1f2937;
-    font-weight: 600;
+    background: #e2e8f0;
+    color: #334155;
+    font-weight: 700;
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    font-size: 0.85em;
-}}
-
-.column-desc {{
-    font-size: 0.65em;
-    color: #6b7280;
-    margin-top: 2px;
 }}
 
 .rankings-table thead th {{
     position: sticky;
     top: 0;
-    z-index: 1000;
-    background-color: #d6d8db;
+    z-index: 2;
+    background: #e2e8f0;
 }}
 
 .rankings-table tr:nth-child(even) {{
-    background-color: #eceff1;   /* subtle alternating rows */
+    background: #f1f5f9;
 }}
 
 .rankings-table tr:hover {{
-    background-color: #d6d8db;
+    background: #dbeafe;
 }}
+
+
+/* =========================
+   Rank column
+   ========================= */
 
 .rankings-table td:first-child {{
-    font-weight: bold;
+    font-weight: 800;
+    color: #1d4ed8;
+    font-size: 0.95rem;
 }}
 
-/* Responsive adjustment for small screens */
+
+/* =========================
+   Column descriptions
+   ========================= */
+
+.column-desc {{
+    font-size: 0.68rem;
+    font-weight: 400;
+    letter-spacing: normal;
+    text-transform: none;
+    color: #64748b;
+    margin-top: 4px;
+    line-height: 1.3;
+}}
+
+
+/* =========================
+   Top 25 / Top 10
+   ========================= */
+
+.rankings-table tr.top-25 td:first-child {{
+    background: #e0e7ff;
+}}
+
+.rankings-table tr.top-10 td:first-child {{
+    color: #1e40af;
+    border-left: 3px solid #1d4ed8;
+}}
+
+
+/* =========================
+   DataTables
+   ========================= */
+
+.dataTables_wrapper {{
+    color: #e2e8f0;
+}}
+
+.dataTables_wrapper .dataTables_filter,
+.dataTables_wrapper .dataTables_length,
+.dataTables_wrapper .dataTables_info,
+.dataTables_wrapper .dataTables_paginate {{
+    color: #cbd5e1;
+}}
+
+
+/* =========================
+   Responsive
+   ========================= */
+
 @media (max-width: 768px) {{
+
+    body {{
+        margin: 14px;
+    }}
+
+    .purpose-card {{
+        padding: 1rem;
+    }}
+
     .rankings-table th,
     .rankings-table td {{
-        padding: 8px 10px;
-        font-size: 0.85rem;
+        padding: 9px 10px;
+        font-size: 0.82rem;
     }}
+
+    .column-desc {{
+        font-size: 0.62rem;
+    }}
+
 }}
+
 </style>
 
-<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.dataTables.min.css">
 <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.8/js/dataTables.min.js"></script>
 
@@ -176,36 +344,68 @@ body {{
 
 <body>
 
-<div class="dashboard-header">
-    <h1>Eric Hoops College Basketball Rankings</h1>
+<div class="page-container">
 
-    <div class="purpose-card">
-        <strong>Methodology</strong>
-        <p>
-            These rankings combine resume-based metrics (what teams have accomplished)
-            with predictive metrics (how strong they appear) to strike a balance between
-            results and true team quality.
-        </p>
+    <div class="dashboard-header">
+
+        <div class="season-label">
+            2026–27 Season
+        </div>
+
+        <h1>Eric Hoops College Basketball Rankings</h1>
+
+        <div class="purpose-card">
+            <strong>Methodology</strong>
+
+            <p>
+                These rankings combine resume-based metrics
+                (what teams have accomplished) with predictive
+                metrics (how strong they appear) to balance
+                results and team quality. Predictive and resume
+                ratings are normalized to a 100-point scale and
+                combined using a weighted composite score.
+            </p>
+        </div>
+
+        <div class="subtitle">
+            Updated {updated}
+        </div>
+
     </div>
 
-    <div class="subtitle">Updated {updated}</div>
-</div>
+    <div class="table-wrapper">
+        {table_html}
+    </div>
 
-<div class="table-wrapper">
-    {table_html}
 </div>
 
 <script>
 $(document).ready(function() {{
+
     $('.rankings-table').DataTable({{
         paging: false,
         info: false,
         searching: false,
+        order: [[0, 'asc']],
+
         columnDefs: [{{
             targets: '_all',
-            orderSequence: ["asc","desc"]
-        }}]
-    }} );
+            orderSequence: ["asc", "desc"]
+        }}],
+
+        createdRow: function(row, data) {{
+            const rank = Number(data[0]);
+
+            if (rank <= 25) {{
+                $(row).addClass('top-25');
+            }}
+
+            if (rank <= 10) {{
+                $(row).addClass('top-10');
+            }}
+        }}
+    }});
+
 }});
 </script>
 
@@ -213,5 +413,9 @@ $(document).ready(function() {{
 </html>
 """
 
+
+# Write website HTML
 with open("index.html", "w", encoding="utf-8") as f:
     f.write(html)
+
+print("Website successfully built: index.html")
