@@ -54,7 +54,7 @@ header_descriptions = {
     "Resume Rank": "Quality of results",
     "Predictive Score": "Normalized to 100",
     "Resume Score": "Normalized to 100",
-    "Composite Score": "76% predictive · 24% resume",
+    "Composite Score": "73% predictive · 27% resume",
 }
 
 # Add descriptions to matching column headers

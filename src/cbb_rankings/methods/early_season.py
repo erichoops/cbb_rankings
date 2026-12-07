@@ -25,8 +25,8 @@ def generate_rankings():
 
     merged_df["Resume Score"] = normalize_score(merged_df["WAB"]).round(1)
 
-    merged_df["Total"] = (merged_df["Predictive Score"] * 0.76) + (
-        merged_df["Resume Score"] * 0.24
+    merged_df["Total"] = (merged_df["Predictive Score"] * 0.73) + (
+        merged_df["Resume Score"] * 0.27
     ).round(1)
 
     merged_df = merged_df.rename(
