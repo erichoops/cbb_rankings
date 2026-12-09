@@ -3,7 +3,7 @@ name: Update rankings daily
 
 on:
   schedule:
-    - cron: '0 15 * * *'
+    - cron: '0 5 * * *'
   workflow_dispatch:
 
 permissions:
