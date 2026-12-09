@@ -1,26 +1,32 @@
-import pandas as pd
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
-from cbb_rankings.methods.early_season import generate_rankings
+from cbb_rankings.methods.late_season import generate_rankings
 
 
 df = generate_rankings()
 
 # Desired column order: ranks first, then normalized scores
-column_order = [
-    "Rank",
-    "Team",
-    "Conference",
-    "Predictive Rank",
-    "Predictive Score",
-    "Resume Rank",
-    "Resume Score",
-    "Composite Score",
-]
+# column_order = [
+#     "rank",
+#     "team",
+#     # "conference",
+#     "Predictive Metric Rank",
+#     "BPI",
+#     "KP",
+#     "TRK",
+#     # "Predictive Score",
+#     "Resume Metric Rank",
+#     "KPI",
+#     "SOR",
+#     "WAB",
+#     # ""
+#     # "Resume Score",
+#     "Composite Score",
+# ]
 
 # Keep only columns that exist, in the desired order
-df = df[[col for col in column_order if col in df.columns]]
+# df = df[[col for col in column_order if col in df.columns]]
 
 # Ensure rank columns display as integers
 rank_columns = [
@@ -34,19 +40,19 @@ for col in rank_columns:
         df[col] = df[col].round().astype("Int64")
 
 # Ensure scores display with one decimal place
-score_columns = [
-    "Predictive Score",
-    "Resume Score",
-    "Composite Score",
-]
+# score_columns = [
+#     "Predictive Score",
+#     "Resume Score",
+#     "Composite Score",
+# ]
 
-for col in score_columns:
-    if col in df.columns:
-        df[col] = (
-            df[col]
-            .round(1)
-            .map(lambda value: f"{value:.1f}" if pd.notna(value) else "")
-        )
+# for col in score_columns:
+#     if col in df.columns:
+#         df[col] = (
+#             df[col]
+#             .round(1)
+#             .map(lambda value: f"{value:.1f}" if pd.notna(value) else "")
+# )
 
 # Descriptions shown underneath table headers
 header_descriptions = {
