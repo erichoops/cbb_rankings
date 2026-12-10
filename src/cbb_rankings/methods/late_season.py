@@ -6,7 +6,13 @@ def generate_rankings():
     # Download 2027 Bart Torvik team sheets
     torvik_download = "https://barttorvik.com/2027_teamsheets.json"
 
-    resp = req.get(torvik_download, timeout=30)
+    # Define headers as a dictionary
+    custom_headers = {
+        "User-Agent": "gh-approved",
+        "Accept": "application/json",
+    }
+
+    resp = req.get(torvik_download, headers=custom_headers, timeout=30)
     resp.raise_for_status()
 
     data = resp.json()
@@ -54,7 +60,7 @@ def generate_rankings():
     ).round(1)
 
     # Convert selected columns to integers
-    int_columns = ["WAB", "KPI", "SOR", "BPI", "KP", "TRK"]
+    int_columns = ["NET", "WAB", "KPI", "SOR", "BPI", "KP", "TRK"]
     df[int_columns] = df[int_columns].astype(int)
 
     # Calculate rank: lowest combined_avg gets rank 1
@@ -74,6 +80,7 @@ def generate_rankings():
         [
             "rank",
             "team",
+            "NET",
             "KPI",
             "SOR",
             "WAB",

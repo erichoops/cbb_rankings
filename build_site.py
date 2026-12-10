@@ -6,28 +6,6 @@ from cbb_rankings.methods.late_season import generate_rankings
 
 df = generate_rankings()
 
-# Desired column order: ranks first, then normalized scores
-# column_order = [
-#     "rank",
-#     "team",
-#     # "conference",
-#     "Predictive Metric Rank",
-#     "BPI",
-#     "KP",
-#     "TRK",
-#     # "Predictive Score",
-#     "Resume Metric Rank",
-#     "KPI",
-#     "SOR",
-#     "WAB",
-#     # ""
-#     # "Resume Score",
-#     "Composite Score",
-# ]
-
-# Keep only columns that exist, in the desired order
-# df = df[[col for col in column_order if col in df.columns]]
-
 # Ensure rank columns display as integers
 rank_columns = [
     "Rank",
@@ -38,21 +16,6 @@ rank_columns = [
 for col in rank_columns:
     if col in df.columns:
         df[col] = df[col].round().astype("Int64")
-
-# Ensure scores display with one decimal place
-# score_columns = [
-#     "Predictive Score",
-#     "Resume Score",
-#     "Composite Score",
-# ]
-
-# for col in score_columns:
-#     if col in df.columns:
-#         df[col] = (
-#             df[col]
-#             .round(1)
-#             .map(lambda value: f"{value:.1f}" if pd.notna(value) else "")
-# )
 
 # Descriptions shown underneath table headers
 header_descriptions = {
@@ -316,27 +279,85 @@ body {{
 
 
 /* =========================
-   Responsive
+   Responsive - Mobile only
    ========================= */
 
 @media (max-width: 768px) {{
 
     body {{
-        margin: 14px;
+        margin: 0;
+        padding: 12px;
+        width: 100%;
+    }}
+
+    .page-container {{
+        width: 100%;
+        max-width: 100%;
+    }}
+
+    .dashboard-header {{
+        margin-bottom: 1rem;
+    }}
+
+    .dashboard-header h1 {{
+        font-size: clamp(1.45rem, 6vw, 1.9rem);
     }}
 
     .purpose-card {{
         padding: 1rem;
+        max-width: 100%;
+    }}
+
+    .purpose-card p {{
+        font-size: 0.88rem;
+    }}
+
+    .table-wrapper {{
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }}
+
+    .rankings-table {{
+        width: 100%;
+        min-width: 850px;
     }}
 
     .rankings-table th,
     .rankings-table td {{
-        padding: 9px 10px;
-        font-size: 0.82rem;
+        padding: 8px 9px;
+        font-size: 0.75rem;
+        white-space: nowrap;
+    }}
+
+    .rankings-table th {{
+        font-size: 0.68rem;
     }}
 
     .column-desc {{
-        font-size: 0.62rem;
+        font-size: 0.58rem;
+    }}
+
+}}
+
+
+/* =========================
+   Small phones
+   ========================= */
+
+@media (max-width: 400px) {{
+
+    body {{
+        padding: 8px;
+    }}
+
+    .rankings-table th,
+    .rankings-table td {{
+        padding: 7px;
+    }}
+
+    .column-desc {{
+        font-size: 0.55rem;
     }}
 
 }}
