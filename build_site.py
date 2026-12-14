@@ -48,7 +48,7 @@ table_html = df.to_html(
 )
 
 # Updated date in Eastern Time
-updated = datetime.now(ZoneInfo("America/New_York")).strftime("%B %d, %Y")
+updated = datetime.now(ZoneInfo("America/New_York")).strftime("%B %d, %Y, %I:%M %p ET")
 
 
 html = f"""<!DOCTYPE html>

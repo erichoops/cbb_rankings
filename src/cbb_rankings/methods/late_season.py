@@ -50,8 +50,8 @@ def generate_rankings():
     df = df.dropna(subset=["resume_metric_avg", "predictive_metric_avg"])
 
     # Weights
-    resume_weight = 0.27
-    predictive_weight = 0.73
+    resume_weight = 0.29
+    predictive_weight = 0.71
 
     # Calculate weighted composite score
     df["combined_avg"] = (
