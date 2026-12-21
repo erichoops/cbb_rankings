@@ -50,8 +50,8 @@ def generate_rankings():
     df = df.dropna(subset=["resume_metric_avg", "predictive_metric_avg"])
 
     # Weights
-    resume_weight = 0.29
-    predictive_weight = 0.71
+    resume_weight = 0.45
+    predictive_weight = 1 - resume_weight
 
     # Calculate weighted composite score
     df["combined_avg"] = (
@@ -63,14 +63,22 @@ def generate_rankings():
     int_columns = ["NET", "WAB", "KPI", "SOR", "BPI", "KP", "TRK"]
     df[int_columns] = df[int_columns].astype(int)
 
-    # Calculate rank: lowest combined_avg gets rank 1
-    df["rank"] = df["combined_avg"].rank(ascending=True, method="first").astype(int)
-
     # Sort by combined_avg, lowest score first
     # df = df.sort_values(
     #     by="combined_avg",
     #     ascending=True
     # )
+
+    # Calculate weighted selection metric average
+    df["Eric_Hoops_Score"] = (
+        df["SOR"] * 0.19 + df["WAB"] * 0.19 + df["TRK"] * 0.31 + df["KP"] * 0.31
+    ).round(2)
+
+    # Calculate rank: lowest combined_avg gets rank 1
+    df["rank"] = df["Eric_Hoops_Score"].rank(ascending=True, method="first").astype(int)
+
+    # Sort by Eric_Hoops_Score, lowest score first
+    df = df.sort_values(by="rank", ascending=True)
 
     # Set rank as index (starts at 1; remove rank column)
     df = df.set_index("rank", drop=False)
@@ -90,10 +98,8 @@ def generate_rankings():
             "TRK",
             "predictive_metric_avg",
             "combined_avg",
+            "Eric_Hoops_Score",
         ]
     ]
-
-    # Sort by combined_avg, lowest score first
-    df = df.sort_values(by="combined_avg", ascending=True)
 
     return df

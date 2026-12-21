@@ -17,14 +17,17 @@ for col in rank_columns:
     if col in df.columns:
         df[col] = df[col].round().astype("Int64")
 
+
 # Descriptions shown underneath table headers
 header_descriptions = {
     "Predictive Rank": "Team strength",
     "Resume Rank": "Quality of results",
     "Predictive Score": "Normalized to 100",
     "Resume Score": "Normalized to 100",
-    "Composite Score": "73% predictive · 27% resume",
+    "Composite Score": "55% predictive · 45% resume",
+    "Selection Score": "Weighted selection metrics",
 }
+
 
 # Add descriptions to matching column headers
 new_columns = []
@@ -39,6 +42,7 @@ for col in df.columns:
 
 df.columns = new_columns
 
+
 # Generate HTML table
 table_html = df.to_html(
     index=False,
@@ -47,6 +51,7 @@ table_html = df.to_html(
     escape=False,
 )
 
+
 # Updated date in Eastern Time
 updated = datetime.now(ZoneInfo("America/New_York")).strftime("%B %d, %Y, %I:%M %p ET")
 
@@ -54,6 +59,7 @@ updated = datetime.now(ZoneInfo("America/New_York")).strftime("%B %d, %Y, %I:%M 
 html = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
+
 <script>
 (function(w,d,s,l,i){{ 
     w[l]=w[l]||[];
@@ -66,6 +72,7 @@ html = f"""<!DOCTYPE html>
     f.parentNode.insertBefore(j,f);
 }})(window,document,'script','dataLayer','GTM-NN8KLBLJ');
 </script>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -180,6 +187,8 @@ body {{
    ========================= */
 
 .table-wrapper {{
+    width: 100%;
+    max-width: 100%;
     border-radius: 10px;
     overflow-x: auto;
     background: #1e293b;
@@ -203,7 +212,7 @@ body {{
 
 .rankings-table th,
 .rankings-table td {{
-    padding: 13px 16px;
+    padding: 11px 7px;
     text-align: center;
     border-bottom: 1px solid #e2e8f0;
     font-variant-numeric: tabular-nums;
@@ -213,9 +222,11 @@ body {{
     background: #e2e8f0;
     color: #334155;
     font-weight: 700;
-    font-size: 0.78rem;
-    letter-spacing: 0.04em;
+    font-size: 0.76rem;
+    letter-spacing: 0.02em;
     text-transform: uppercase;
+    white-space: normal;
+    line-height: 1.3;
 }}
 
 .rankings-table thead th {{
@@ -225,12 +236,28 @@ body {{
     background: #e2e8f0;
 }}
 
+.rankings-table td {{
+    font-size: 0.85rem;
+    white-space: nowrap;
+}}
+
 .rankings-table tr:nth-child(even) {{
     background: #f1f5f9;
 }}
 
 .rankings-table tr:hover {{
     background: #dbeafe;
+}}
+
+
+/* =========================
+   Team column
+   ========================= */
+
+.rankings-table th:nth-child(2),
+.rankings-table td:nth-child(2) {{
+    text-align: left;
+    min-width: 115px;
 }}
 
 
@@ -250,13 +277,14 @@ body {{
    ========================= */
 
 .column-desc {{
-    font-size: 0.68rem;
+    font-size: 0.65rem;
     font-weight: 400;
     letter-spacing: normal;
     text-transform: none;
     color: #64748b;
     margin-top: 4px;
     line-height: 1.3;
+    white-space: normal;
 }}
 
 
@@ -419,12 +447,15 @@ body {{
 </div>
 
 <script>
+
 $(document).ready(function() {{
 
     $('.rankings-table').DataTable({{
         paging: false,
         info: false,
         searching: false,
+        ordering: true,
+        autoWidth: false,
         order: [[0, 'asc']],
 
         columnDefs: [{{
@@ -446,6 +477,7 @@ $(document).ready(function() {{
     }});
 
 }});
+
 </script>
 
 </body>
