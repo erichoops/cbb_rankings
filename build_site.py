@@ -280,9 +280,9 @@ body {{
 .rankings-table th:nth-child(2),
 .rankings-table td:nth-child(2) {{
     text-align: center;
-    width: 90px;
-    min-width: 90px;
-    max-width: 90px;
+    width: 140px;
+    min-width: 140px;
+    max-width: 140px;
 }}
 
 
