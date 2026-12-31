@@ -23,7 +23,7 @@ for col in rank_columns:
 if "Projected Tournament Seed" in df.columns:
     df = df.rename(
         columns={
-            "Projected Tournament Seed": "Projected Tournament Seed",
+            "Projected Tournament Seed": "Projected<br>Tournament<br>Seed",
             "Eric_Hoops_Score": "EricHoops Score",
             "SOR": "Strength of Record",
             "WAB": "Wins Above Bubble",
