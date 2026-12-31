@@ -22,7 +22,16 @@ for col in rank_columns:
 # Stack the tournament seed header to keep its column compact
 if "Projected Tournament Seed" in df.columns:
     df = df.rename(
-        columns={"Projected Tournament Seed": "Projected<br>Tournament<br>Seed"}
+        columns={
+            "Projected Tournament Seed": "Projected Tournament Seed",
+            "Eric_Hoops_Score": "EricHoops Score",
+            "SOR": "Strength of Record",
+            "WAB": "Wins Above Bubble",
+            "resume_metric_avg": "Resume Average",
+            "KP": "KenPom Rating",
+            "TRK": "Torvik Rating",
+            "predictive_metric_avg": "Predictive Average",
+        }
     )
 
 
