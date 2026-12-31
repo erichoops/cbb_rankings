@@ -19,6 +19,13 @@ for col in rank_columns:
         df[col] = df[col].round().astype("Int64")
 
 
+# Stack the tournament seed header to keep its column compact
+if "Projected Tournament Seed" in df.columns:
+    df = df.rename(
+        columns={"Projected Tournament Seed": "Projected<br>Tournament<br>Seed"}
+    )
+
+
 # Descriptions shown underneath table headers
 # header_descriptions = {
 #     "Eric_Hoops_Score": "Weighted selection metrics",
@@ -214,7 +221,8 @@ body {{
 .rankings-table td {{
     padding: 11px 7px;
     text-align: center;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #2e3743;
+    border-right: 1px solid #2e3743;
     font-variant-numeric: tabular-nums;
 }}
 
@@ -229,7 +237,13 @@ body {{
     line-height: 1.3;
 }}
 
+.rankings-table th:first-child,
+.rankings-table td:first-child {{
+    border-left: 1px solid #2e3743;
+}}
+
 .rankings-table thead th {{
+    border-top: 1px solid #2e3743;
     position: sticky;
     top: 0;
     z-index: 2;
@@ -256,14 +270,22 @@ body {{
 
 .rankings-table th:nth-child(2),
 .rankings-table td:nth-child(2) {{
-    text-align: left;
-    min-width: 115px;
+    text-align: center;
+    width: 90px;
+    min-width: 90px;
+    max-width: 90px;
 }}
 
 
 /* =========================
    Rank column
    ========================= */
+
+.rankings-table th:nth-child(3),
+.rankings-table td:nth-child(3) {{
+    width: 96px;
+    max-width: 96px;
+}}
 
 .rankings-table td:first-child {{
     font-weight: 800;
