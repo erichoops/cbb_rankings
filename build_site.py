@@ -27,10 +27,10 @@ if "Projected Tournament Seed" in df.columns:
             "Eric_Hoops_Score": "EricHoops Score",
             "SOR": "Strength of Record",
             "WAB": "Wins Above Bubble",
-            "resume_metric_avg": "Resume Average",
-            "KP": "KenPom Rating",
-            "TRK": "Torvik Rating",
-            "predictive_metric_avg": "Predictive Average",
+            "resume_metric_avg": "Resume Avg",
+            "KP": "KenPom",
+            "TRK": "Torvik",
+            "predictive_metric_avg": "Predictive Avg",
         }
     )
 
