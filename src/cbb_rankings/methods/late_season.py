@@ -71,7 +71,7 @@ def generate_rankings():
 
     # Calculate weighted selection metric average
     df["Eric_Hoops_Score"] = (
-        df["SOR"] * 0.19 + df["WAB"] * 0.19 + df["TRK"] * 0.31 + df["KP"] * 0.31
+        df["SOR"] * 0.2 + df["WAB"] * 0.19 + df["KP"] * 0.61
     ).round(2)
 
     # Calculate rank: lowest combined_avg gets rank 1
@@ -79,6 +79,11 @@ def generate_rankings():
 
     # Sort by Eric_Hoops_Score, lowest score first
     df = df.sort_values(by="rank", ascending=True)
+
+    # Assign groups of 4, up to Group 14
+    df["Projected Tournament Seed"] = ((df["rank"] - 1) // 4 + 1).where(
+        df["rank"] <= 56
+    )
 
     # Set rank as index (starts at 1; remove rank column)
     df = df.set_index("rank", drop=False)
@@ -88,6 +93,8 @@ def generate_rankings():
         [
             "rank",
             "team",
+            "Projected Tournament Seed",
+            "Eric_Hoops_Score",
             "NET",
             "KPI",
             "SOR",
@@ -97,8 +104,7 @@ def generate_rankings():
             "KP",
             "TRK",
             "predictive_metric_avg",
-            "combined_avg",
-            "Eric_Hoops_Score",
+            # "combined_avg",
         ]
     ]
 

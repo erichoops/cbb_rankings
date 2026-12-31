@@ -9,6 +9,7 @@ df = generate_rankings()
 # Ensure rank columns display as integers
 rank_columns = [
     "Rank",
+    "Projected Tournament Seed",
     "Predictive Rank",
     "Resume Rank",
 ]
@@ -19,28 +20,27 @@ for col in rank_columns:
 
 
 # Descriptions shown underneath table headers
-header_descriptions = {
-    "Predictive Rank": "Team strength",
-    "Resume Rank": "Quality of results",
-    "Predictive Score": "Normalized to 100",
-    "Resume Score": "Normalized to 100",
-    "Composite Score": "55% predictive · 45% resume",
-    "Selection Score": "Weighted selection metrics",
-}
+# header_descriptions = {
+#     "Eric_Hoops_Score": "Weighted selection metrics",
+#     "SOR": "Strength of Record",
+#     "WAB": "Wins Above Bubble",
+#     "KP": "KenPom Rating",
+#     "TRK": "Torvik Rating",
+# }
 
 
 # Add descriptions to matching column headers
-new_columns = []
+# new_columns = []
 
-for col in df.columns:
-    if col in header_descriptions:
-        new_columns.append(
-            f"{col}<div class='column-desc'>" f"{header_descriptions[col]}</div>"
-        )
-    else:
-        new_columns.append(col)
+# for col in df.columns:
+#     if col in header_descriptions:
+#         new_columns.append(
+#             f"{col}<div class='column-desc'>" f"{header_descriptions[col]}</div>"
+#         )
+#     else:
+#         new_columns.append(col)
 
-df.columns = new_columns
+# df.columns = new_columns
 
 
 # Generate HTML table
@@ -428,9 +428,7 @@ body {{
                 These rankings combine resume-based metrics
                 (what teams have accomplished) with predictive
                 metrics (how strong they appear) to balance
-                results and team quality. Predictive and resume
-                ratings are normalized to a 100-point scale and
-                combined using a weighted composite score.
+                results and team quality. 
             </p>
         </div>
 
